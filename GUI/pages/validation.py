@@ -1,60 +1,32 @@
 """
-Page Validation : comparaison des résultats simulés aux valeurs attendues et repères PMP.
+Page Validation : comparaison des résultats simulés aux résultats DWSIM et repères PMP.
 """
-
-from typing import List
 
 import streamlit as st
 
-from core import obtenir_simulation
+from core import obtenir_simulation, render_page_banner, render_validation_html
 
 
 sim = obtenir_simulation()
-df_validation = sim["df_validation"]
+df_validation = sim["df_validation_dwsim"]
+nb_ok = int((df_validation["statut"] == "OK").sum())
+nb_tot = len(df_validation)
 
-st.title("Validation")
-st.subheader("Tableau de validation contre valeurs attendues et repères PMP")
+render_page_banner(
+    "Validation DWSIM & Repères PMP",
+    f"Tableau comparatif en temps réel contre la simulation de référence DWSIM 9.0.5 "
+    f"({nb_ok}/{nb_tot} indicateurs conformes sous le seuil de 1 %).",
+)
 
-rows_html: List[str] = []
-for _, row in df_validation.iterrows():
-    badge_cls = "pill-ok" if row["statut"] == "OK" else "pill-warn"
-    rows_html.append(
-        f"<tr>"
-        f"<td><strong>{row['indicateur']}</strong></td>"
-        f"<td style='font-variant-numeric:tabular-nums'>{row['valeur calculée']}</td>"
-        f"<td style='font-variant-numeric:tabular-nums'>{row['valeur attendue']}</td>"
-        f"<td>{row['unité']}</td>"
-        f"<td style='font-variant-numeric:tabular-nums'>{row['écart (%)']}</td>"
-        f"<td><span class='{badge_cls}'>{row['statut']}</span></td>"
-        f"<td>{row['repère PMP']}</td>"
-        f"<td style='color:#CBD5E1'>{row['explication']}</td>"
-        f"</tr>"
-    )
+render_validation_html(df_validation)
 
 st.markdown(
-    f"""
-    <div class="pmp-table-wrap">
-      <table class="pmp-val-table">
-        <thead>
-          <tr>
-            <th>Indicateur</th>
-            <th>Valeur calculée</th>
-            <th>Valeur attendue</th>
-            <th>Unité</th>
-            <th>Écart (%)</th>
-            <th>Statut</th>
-            <th>Repère PMP</th>
-            <th>Explication</th>
-          </tr>
-        </thead>
-        <tbody>{''.join(rows_html)}</tbody>
-      </table>
+    """
+    <div class="pmp-info-box">
+      <strong>Note méthodologique :</strong> La colonne « Résultat DWSIM » reprend les valeurs issues
+      de la simulation DWSIM de référence et les compare en temps réel aux grandeurs calculées
+      par le modèle Python (statut <strong>OK</strong> si |écart| &lt; 1 %).
     </div>
     """,
     unsafe_allow_html=True,
-)
-st.info(
-    "Les valeurs attendues proviennent d'un bilan calculé à la main avec hypothèses simplifiées "
-    "(ni issues de DWSIM ni de mesures usine). Les écarts éventuels (> 1 %) ne sont jamais forcés "
-    "et sont explicités dans la colonne d'explication."
 )

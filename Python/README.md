@@ -3,7 +3,7 @@
 Application Python et interface Streamlit reproduisant le bilan matière et énergie d'une unité d'acide phosphorique par voie humide (procédé dihydrate) pour valider une simulation **DWSIM** :
 
 - **Section A** : attaque de la roche phosphatée (`MIX-1`, réacteur isotherme `R-1`), refroidissement flash (`FC-1`), lavage (`MIX-2`), filtration (`SEP-1`), répartition produit/recyclage (`SEP-2`) et boucle de recyclage `REC-1`.
-- **Section B** : concentration sous vide sur **1 échelon sur 4** (`HX-1` activable, `MIX-3`, évaporateur `EV-1`, diviseur `Splitter`, pompe `P-1`, réchauffeur vapeur `H-1`, condenseur sous vide `C-1`) avec boucle de circulation fermée.
+- **Section B** : concentration sous vide sur **1 échelon sur 4** (`HX-1` activable, `MIX-3`, évaporateur `EV-1`, diviseur `Splitter`, réchauffeur vapeur `H-1`, condenseur sous vide `C-1`) avec boucle de circulation fermée.
 
 ---
 
@@ -21,11 +21,11 @@ Application Python et interface Streamlit reproduisant le bilan matière et éne
 | Fichier | Rôle |
 | --- | --- |
 | `data.py` | Composés, masses molaires, enthalpies de formation $\Delta H_f^\circ$, flux d'entrée, paramètres opératoires et repères de validation (zéro nombre magique ailleurs) |
-| `blocks.py` | Structure `Flux`, utilitaires thermodynamiques `CoolProp`, modèles d'équipements (`MIX`, `R-1`, `SEP`, `HX-1`, `EV-1`, `Splitter`, `P-1`, `H-1`, `C-1`) et solveur de Wegstein |
+| `blocks.py` | Structure `Flux`, utilitaires thermodynamiques `CoolProp`, modèles d'équipements (`MIX`, `R-1`, `SEP`, `HX-1`, `EV-1`, `Splitter`, `H-1`, `C-1`) et solveur de Wegstein |
 | `flowsheet_A.py` | Simulation et convergence `REC-1` de la Section A, calcul du P2O5 produit et perdu dans le gâteau |
 | `flowsheet_B.py` | Simulation et convergence de la boucle de circulation d'un échelon de la Section B |
 | `validation.py` | Tableaux comparatifs (`pandas`) des flux (`S1` à `S21`) et des indicateurs de validation (`OK` si écart < 1 %, sinon `À EXPLIQUER`) |
-| `app.py` | Interface interactive Streamlit (paramètres latéraux, flux, schéma flowsheet, validation, convergence Wegstein, analyse de sensibilité, export Excel) |
+| `app.py` | Interface interactive Streamlit (paramètres latéraux, flux, schéma flowsheet, validation, convergence Wegstein, export Excel) |
 | `tests/` | Suite de tests `pytest` (bilans matière par bloc, convergence des boucles, concordance à 1 % sur les bilans matière attendus) |
 
 ---

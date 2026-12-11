@@ -125,9 +125,8 @@ def test_bilan_matiere_blocs_section_B(
             abs=1e-5,
         )
 
-    # P-1 et H-1 : S18 = S20 = S21
-    assert fb["S20"].debit_total_kgh() == pytest.approx(fb["S18"].debit_total_kgh(), abs=1e-6)
-    assert fb["S21"].debit_total_kgh() == pytest.approx(fb["S20"].debit_total_kgh(), abs=1e-6)
+    # H-1 : S18 = S21
+    assert fb["S21"].debit_total_kgh() == pytest.approx(fb["S18"].debit_total_kgh(), abs=1e-6)
 
     # C-1 : S17 = S_cond_C1
     assert fb["S_cond_C1"].debit_total_kgh() == pytest.approx(
@@ -327,5 +326,5 @@ def test_tableaux_validation_et_flux(
 
     df_flux = construire_tableau_flux(res_a, res_b_sans)
     noms_flux = set(df_flux["Flux"])
-    for idx in range(1, 22):
+    for idx in (i for i in range(1, 22) if i != 20):
         assert f"S{idx}" in noms_flux

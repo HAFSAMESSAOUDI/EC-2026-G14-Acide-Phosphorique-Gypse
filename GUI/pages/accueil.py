@@ -16,13 +16,14 @@ params_b = sim["params_b"]
 st.markdown(
     """
     <div class="pmp-hero">
+      <span class="pmp-hero-pill">Procédé Dihydrate • Sections A &amp; B • DWSIM 9.0.5</span>
       <h1>BIENVENUE SUR PMP SimPro</h1>
       <div class="pmp-hero-sub">
         Plateforme Industrielle de Simulation des Bilans Matière et Énergie (Sections A &amp; B)
       </div>
       <div class="pmp-hero-desc">
-        Outil de validation et d'optimisation des procédés de fabrication d'acide phosphorique
-        par voie humide en boucle de recyclage Wegstein — compatible DWSIM.
+        Outil de simulation, d'intégration thermique et de validation des procédés de fabrication
+        d'acide phosphorique par voie humide en boucle de recyclage Wegstein — compatible DWSIM.
       </div>
     </div>
     """,
@@ -102,8 +103,8 @@ with m3:
     st.markdown(
         """
         <div class="pmp-module-card">
-          <div class="pmp-module-title">📊 Module 3 : Validation &amp; Sensibilité</div>
-          <div class="pmp-module-desc">Confrontation aux repères PMP, convergence Wegstein et analyse de sensibilité paramétrique.</div>
+          <div class="pmp-module-title">📊 Module 3 : Validation &amp; Convergence</div>
+          <div class="pmp-module-desc">Confrontation aux résultats DWSIM / repères PMP et suivi de convergence Wegstein.</div>
         </div>
         """,
         unsafe_allow_html=True,

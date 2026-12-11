@@ -5,13 +5,17 @@ dynamiquement et 6 cartes de navigation vers les pages d'analyse.
 
 import streamlit as st
 
-from core import executer_simulation_complete, naviguer_vers, obtenir_simulation
+from core import (
+    executer_simulation_complete,
+    naviguer_vers,
+    obtenir_simulation,
+    render_page_banner,
+)
 
 
-st.title("Tableau de bord")
-st.caption(
-    "Pilotage de la simulation et synthèse des indicateurs clés calculés "
-    "à partir des paramètres opératoires partagés."
+render_page_banner(
+    "Tableau de bord — Flux (S1 à S21)",
+    "Pilotage de la simulation et synthèse des indicateurs clés calculés à partir des paramètres opératoires partagés.",
 )
 
 col_btn, col_info = st.columns([1.2, 2.8], vertical_alignment="center")
@@ -19,6 +23,7 @@ with col_btn:
     lancer_clique = st.button(
         "Lancer la simulation",
         key="btn_lancer_sim",
+        type="primary",
         width="stretch",
     )
 
@@ -37,7 +42,6 @@ df_energie = sim["df_energie"]
 params_a = sim["params_a"]
 params_b = sim["params_b"]
 
-# Calcul dynamique des trois résultats clés (jamais codés en dur)
 gypse_produit_th = res_a.indicateurs["gypse_forme_th"]
 co2_degage_th = res_a.flux["S6"].debits_th()["CO2"]
 ca3po4_2_residuel_th = res_a.flux["S9"].debits_th()["Ca3(PO4)2"]
@@ -65,12 +69,18 @@ with st.expander("Capacités énergétiques à la sortie de chaque bloc (E1–E8
 
 with col_info:
     hx1_txt = "activé" if params_b.activer_hx1 else "désactivé"
-    st.info(
-        f"Configuration active : R1 = {params_a.conversion_r1 * 100.0:.1f} %, "
-        f"R2 = {params_a.conversion_r2 * 100.0:.1f} %, "
-        f"H₂SO₄ (S2) = {params_a.debit_h2so4_s2_th:.1f} t/h, "
-        f"Eau lavage (S7) = {params_a.debit_eau_lavage_s7_th:.1f} t/h, "
-        f"HX-1 {hx1_txt}."
+    st.markdown(
+        f"""
+        <div class="pmp-info-box" style="margin:0;">
+          <strong>Configuration active :</strong>
+          R1 = {params_a.conversion_r1 * 100.0:.1f} % •
+          R2 = {params_a.conversion_r2 * 100.0:.1f} % •
+          H₂SO₄ (S2) = {params_a.debit_h2so4_s2_th:.1f} t/h •
+          Eau lavage (S7) = {params_a.debit_eau_lavage_s7_th:.1f} t/h •
+          HX-1 {hx1_txt}.
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 st.divider()
@@ -95,7 +105,7 @@ cartes = [
     (
         "validation",
         "Validation",
-        "Comparer les indicateurs calculés aux valeurs attendues et repères PMP.",
+        "Comparer les indicateurs calculés aux résultats DWSIM et repères PMP.",
     ),
     (
         "convergence",
@@ -103,9 +113,9 @@ cartes = [
         "Suivre la convergence Wegstein des boucles REC-1 et S21 (< 1e-6).",
     ),
     (
-        "sensibilite",
-        "Sensibilité",
-        "Analyser l'impact de R1, S2 et S7 sur les titres P₂O₅, gypse et vapeur.",
+        "export_a_propos",
+        "Export & À propos",
+        "Télécharger le bilan Excel complet (.xlsx) et consulter la fiche projet.",
     ),
 ]
 
@@ -115,9 +125,9 @@ for ligne_idx in range(0, len(cartes), 3):
         with col:
             st.markdown(
                 f"""
-                <div class="tdb-carte">
-                    <div class="tdb-carte-titre">{titre}</div>
-                    <p class="tdb-carte-desc">{description}</p>
+                <div class="pmp-module-card">
+                    <div class="pmp-module-title">{titre}</div>
+                    <p class="pmp-module-desc">{description}</p>
                 </div>
                 """,
                 unsafe_allow_html=True,

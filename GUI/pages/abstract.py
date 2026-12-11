@@ -3,11 +3,10 @@ Page Abstract : description détaillée du procédé de production d'acide phosp
 et de cristallisation du gypse, avec équipements, réactions et flux.
 """
 
-import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-from core import naviguer_vers, obtenir_simulation, tracer_schema_flowsheet
+from core import naviguer_vers, obtenir_simulation, render_pyplot_inline, tracer_schema_flowsheet
 
 
 sim = obtenir_simulation()
@@ -169,21 +168,13 @@ equipements_b = [
         "Conditions": "83 °C, 0.101 bar",
         "Entrées": "Liquide EV-1",
         "Sorties": "S19 (produit 52.5 %), S18 (boucle)",
-        "Rôle détaillé": "Soutire le débit net d'acide phosphorique concentré S19 et renvoie l'excédent vers la pompe de circulation P-1.",
-    },
-    {
-        "Équipement": "P-1",
-        "Section": "B — Pompage",
-        "Conditions": "ΔP = 1.0 bar, η = 75 %",
-        "Entrées": "S18",
-        "Sorties": "S20",
-        "Rôle détaillé": "Compense les pertes de charge du circuit de circulation et assure le passage dans l'échangeur H-1.",
+        "Rôle détaillé": "Soutire le débit net d'acide phosphorique concentré S19 et renvoie l'excédent S18 vers le réchauffeur H-1.",
     },
     {
         "Équipement": "H-1",
         "Section": "B — Réchauffeur vapeur",
         "Conditions": "Vapeur 3 bar (133.5 °C), sortie S21 à 85.1 °C",
-        "Entrées": "S20, vapeur 3 bar",
+        "Entrées": "S18, vapeur 3 bar",
         "Sorties": "S21, condensats (118 °C)",
         "Rôle détaillé": "Apporte la chaleur nécessaire à l'évaporation dans EV-1 en réchauffant la boucle jusqu'à 85.1 °C (boucle S21 résolue par Wegstein).",
     },
@@ -220,8 +211,7 @@ m4.metric(
 
 st.subheader("6. Schéma complet du procédé (Sections A et B)")
 fig_schema = tracer_schema_flowsheet(res_a, res_b, activer_hx1)
-st.pyplot(fig_schema, width="stretch")
-plt.close(fig_schema)
+render_pyplot_inline(fig_schema)
 
 st.divider()
 col_nav1, col_nav2, col_nav3 = st.columns(3)

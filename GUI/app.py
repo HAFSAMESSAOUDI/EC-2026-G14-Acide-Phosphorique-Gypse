@@ -76,11 +76,6 @@ def main() -> None:
             title="Convergence Wegstein",
             icon=":material/trending_down:",
         ),
-        "sensibilite": st.Page(
-            "pages/sensibilite.py",
-            title="Analyse de Sensibilité",
-            icon=":material/analytics:",
-        ),
         "export_a_propos": st.Page(
             "pages/export_a_propos.py",
             title="Export et à propos",

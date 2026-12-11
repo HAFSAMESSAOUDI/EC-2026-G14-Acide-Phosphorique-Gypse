@@ -1,1 +1,9 @@
 scenario,grandeur,unite,valeur_DWSIM,valeur_Python,ecart_absolu,ecart_relatif_pct,reference_et_commentaire
+Nominal (HX-1 inactif),Gypse form? (S4),t/h,284.231,284.241,+0.010,+0.004,DWSIM vs Python (Section A)
+Nominal (HX-1 inactif),Acide 28 % P2O5 (S11),t/h,201.111,201.102,-0.009,-0.004,DWSIM vs Python (Section A)
+Nominal (HX-1 inactif),Acide 52.5 % total (4 ?chelons S19),t/h,107.400,107.256,-0.144,-0.134,"DWSIM vs Python (Section B, 4 ?chelons)"
+Nominal (HX-1 inactif),Eau ?vapor?e (4 ?chelons S17),t/h,93.800,93.847,+0.047,+0.050,"DWSIM vs Python (Section B, 4 ?chelons)"
+Nominal (HX-1 inactif),Bilan global sorties Section A,t/h,699.900,699.896,-0.004,-0.001,Entr?es S1+S2+S7 = 699.900 t/h
+Nominal (HX-1 inactif),Pertes P2O5 au g?teau (S9),t/h,8.90,8.91,+0.008,+0.093,Soluble H3PO4 + inattaqu? Ca3(PO4)2
+Nominal (HX-1 inactif),Rendement P2O5 (Section A),%,86.35,86.35,-0.001,-0.001,Taux de r?cup?ration P2O5 en S11
+Nominal (HX-1 inactif),Titre P2O5 de S11,%,28.02,28.03,+0.011,+0.039,Cible acide faible 28 % P2O5

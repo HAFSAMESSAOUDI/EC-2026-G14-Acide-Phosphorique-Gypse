@@ -519,37 +519,6 @@ def diviseur_circulation(
     return flux_circ, flux_prod
 
 
-def pompe_circulation(
-    flux_entree: Flux,
-    delta_p_bar: float,
-    rendement: float,
-    masse_volumique_kgm3: float,
-    cp_kj_kgk: float,
-    nom_sortie: str = "S20",
-) -> Tuple[Flux, Dict[str, float]]:
-    """
-    Pompe centrifuge P-1 : élève la pression de ΔP et calcule la puissance
-    hydraulique/électrique et l'échauffement associé du fluide.
-    """
-    m_kgh = flux_entree.debit_total_kgh()
-    debit_vol_m3h = m_kgh / masse_volumique_kgm3 if masse_volumique_kgm3 > 0.0 else 0.0
-    # J/h = m3/h * Pa ; kJ/h = J/h / 1000
-    delta_p_pa = delta_p_bar * PA_PAR_BAR
-    w_p1_kjh = (debit_vol_m3h * delta_p_pa) / (max(rendement, 1.0e-6) * KJ_PAR_MJ)
-    delta_t = w_p1_kjh / (m_kgh * cp_kj_kgk) if m_kgh > 0.0 else 0.0
-
-    flux_sortie = flux_entree.copier(nom_sortie)
-    flux_sortie.pression_bar = flux_entree.pression_bar + delta_p_bar
-    flux_sortie.temperature_c = flux_entree.temperature_c + delta_t
-
-    w_p1_kw = w_p1_kjh / SECONDES_PAR_HEURE
-    return flux_sortie, {
-        "w_p1_kw": w_p1_kw,
-        "w_p1_mw": w_p1_kw / KW_PAR_MW,
-        "delta_t_c": delta_t,
-    }
-
-
 def rechauffeur_h1(
     flux_entree: Flux,
     temperature_sortie_c: float,

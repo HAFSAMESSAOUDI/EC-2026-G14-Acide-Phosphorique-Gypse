@@ -9,16 +9,16 @@ from core import (
     executer_simulation_complete,
     initialiser_etat,
     parametres_defaut_dict,
+    render_page_banner,
 )
 
 
 initialiser_etat()
 cfg = st.session_state["params"]
 
-st.title("Paramètres opératoires")
-st.caption(
-    "Les paramètres définis ici sont partagés entre toutes les pages "
-    "et mettent à jour les bilans des Flowsheets A et B."
+render_page_banner(
+    "Paramètres opératoires",
+    "Les paramètres définis ici sont synchronisés avec la barre latérale et mettent à jour les bilans des Flowsheets A et B.",
 )
 
 col_a, col_b = st.columns(2)
@@ -128,7 +128,6 @@ nouveaux_params = {
     "activer_hx1": activer_hx1,
 }
 
-# Synchronisation automatique de l'état partagé si un réglage a changé
 if nouveaux_params != st.session_state["params"]:
     st.session_state["params"] = nouveaux_params
     executer_simulation_complete()
@@ -139,6 +138,7 @@ with col_act1:
     if st.button(
         "Appliquer et lancer la simulation",
         key="btn_appliquer_params",
+        type="primary",
         width="stretch",
     ):
         st.session_state["params"] = nouveaux_params

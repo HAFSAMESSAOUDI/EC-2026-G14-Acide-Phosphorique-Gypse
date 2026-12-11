@@ -84,10 +84,9 @@ def construire_tableau_validation(
 
     explication_vapeur = (
         "Écart dû aux hypothèses thermodynamiques : (1) chaleur de concentration "
-        "de H3PO4 non incluse dans le modèle idéal, (2) travail de pompe P-1 "
-        "(~0.29 MW) récupéré dans la boucle, (3) enthalpie vapeur 0.101 bar à 83 °C "
+        "de H3PO4 non incluse dans le modèle idéal, (2) enthalpie vapeur 0.101 bar à 83 °C "
         "via CoolProp (2307 kJ/kg) vs chaleur latente à saturation (2392 kJ/kg), "
-        "et (4) sous-refroidissement des condensats H-1 à 118 °C (Δh = 2229 kJ/kg)."
+        "et (3) sous-refroidissement des condensats H-1 à 118 °C (Δh = 2229 kJ/kg)."
     )
     explication_economie = (
         "Dans le modèle couplé, HX-1 utilise le débit réel de condensats issus "

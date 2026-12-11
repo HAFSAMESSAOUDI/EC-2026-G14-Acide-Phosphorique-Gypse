@@ -12,7 +12,7 @@ Unités internes :
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Tuple
+from typing import Dict, List
 
 
 # Facteurs de conversion d'unités
@@ -218,15 +218,12 @@ class ParametresSectionB:
     debit_cond_nominal_hx1_kgh: float = 25100.0
     coupler_condensat_h1_hx1: bool = True
 
-    # Boucle de circulation, évaporateur EV-1, pompe P-1 et réchauffeur H-1
+    # Boucle de circulation, évaporateur EV-1 et réchauffeur H-1
     debit_circulation_kgh: float = 13133.0 * KG_PAR_TONNE
     temperature_circulation_init_c: float = 85.1
     fraction_evap_eau_ev1: float = 0.773
     temperature_ev1_ref_c: float = 83.0
     pression_ev1_bar: float = 0.101
-    delta_p_p1_bar: float = 1.0
-    rendement_p1: float = 0.75
-    masse_volumique_acide_conc_kgm3: float = 1650.0
     temperature_sortie_h1_c: float = 85.1
     cp_acide_conc_kj_kgk: float = 2.2
     cp_acide_dilue_kj_kgk: float = 2.95
@@ -354,11 +351,3 @@ ATTENDUS_SECTION_B: Dict[str, float] = {
 
 # Tolérance de validation (%) pour le statut OK
 SEUIL_VALIDATION_PCT: float = 1.0
-
-# Bornes par défaut de l'analyse de sensibilité (min, max, nb_points)
-SENSIBILITE_CONFIG: Dict[str, Tuple[float, float, int]] = {
-    "conversion_r1_pct": (85.0, 99.0, 15),
-    "debit_h2so4_th": (130.0, 190.0, 15),
-    "debit_eau_lavage_th": (140.0, 260.0, 15),
-}
-

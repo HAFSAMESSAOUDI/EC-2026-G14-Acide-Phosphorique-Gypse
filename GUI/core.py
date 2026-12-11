@@ -10,6 +10,8 @@ _PYTHON_DIR = str(Path(__file__).resolve().parents[1] / "Python")
 if _PYTHON_DIR not in sys.path:
     sys.path.append(_PYTHON_DIR)
 
+import base64
+import html
 from dataclasses import replace
 from io import BytesIO
 from typing import Any, Dict, List, Sequence, Tuple
@@ -36,7 +38,6 @@ from data import (
     ParametresSectionB,
     ParametresSolveur,
     SECONDES_PAR_HEURE,
-    SENSIBILITE_CONFIG,
 )
 from flowsheet_A import ResultatSectionA, executer_section_A
 from flowsheet_B import ResultatSectionB, executer_section_B
@@ -62,12 +63,11 @@ CP_COMPOSES_GUI: Dict[str, float] = {
 
 PAGES_NAV: List[Tuple[str, str]] = [
     ("accueil", "Accueil"),
-    ("tableau_de_bord", "Flux (S1 à S21)"),
+    ("tableau_de_bord", "Flux (S1–S21)"),
     ("flowsheet_a", "Flowsheet A"),
     ("flowsheet_b", "Flowsheet B"),
     ("validation", "Validation PMP"),
     ("convergence", "Convergence"),
-    ("sensibilite", "Sensibilité"),
     ("export_a_propos", "Export & À propos"),
 ]
 
@@ -230,12 +230,6 @@ def calculer_bilans_energie(
             "h_sortie_kw": _h_sens_b(fb["S18"], cp_conc) + _h_sens_b(fb["S19"], cp_conc),
             "m_cp_s18_kw_k": _m_cp_b(fb["S18"], cp_conc),
             "m_cp_s19_kw_k": _m_cp_b(fb["S19"], cp_conc),
-        },
-        "P-1": {
-            "q_kw": float(res_b.infos_p1["w_p1_kw"]),
-            "q_mw": float(res_b.infos_p1["w_p1_mw"]),
-            "h_sortie_kw": _h_sens_b(fb["S20"], cp_conc),
-            "m_cp_sortie_kw_k": _m_cp_b(fb["S20"], cp_conc),
         },
         "H-1": {
             "q_kw": float(res_b.infos_h1["q_h1_kw"]),
@@ -424,20 +418,6 @@ def construire_tableau_energie_gui(
         },
         {
             "Section": "B (1 éch.)",
-            "Bloc": "P-1",
-            "Équivalent DWSIM": "P-1",
-            "Courant énergie": "W_P1",
-            "Flux sortie": "S20",
-            "T sortie (°C)": round(fb["S20"].temperature_c, 2),
-            "Débit sortie (t/h)": round(fb["S20"].debit_total_th(), 2),
-            "Capacité ṁ·Cp (kW/K)": round(eb["P-1"]["m_cp_sortie_kw_k"], 2),
-            "H_sens sortie (kW)": round(eb["P-1"]["h_sortie_kw"], 2),
-            "Puissance bloc Q (kW)": round(eb["P-1"]["q_kw"], 2),
-            "Puissance bloc Q (MW)": round(eb["P-1"]["q_mw"], 3),
-            "Commentaire": f"Travail pompe ΔP=1 bar ; 4 éch. = {eb['P-1']['q_kw'] * nb_echelons:.1f} kW",
-        },
-        {
-            "Section": "B (1 éch.)",
             "Bloc": "H-1",
             "Équivalent DWSIM": "HT-1",
             "Courant énergie": "E7",
@@ -549,6 +529,7 @@ def executer_simulation_complete() -> Dict[str, Any]:
         res_b_sans_hx1=res_b_sans_hx1,
         res_b_avec_hx1=res_b_avec_hx1,
     )
+    df_validation_dwsim = construire_tableau_validation_dwsim(res_a, res_b_sans_hx1)
 
     sim = {
         "params_a": params_a,
@@ -563,6 +544,7 @@ def executer_simulation_complete() -> Dict[str, Any]:
         "df_flux": df_flux,
         "df_energie": df_energie,
         "df_validation": df_validation,
+        "df_validation_dwsim": df_validation_dwsim,
         "nb_runs": int(st.session_state.get("simulation", {}).get("nb_runs", 0)) + 1,
     }
     st.session_state["simulation"] = sim
@@ -588,6 +570,105 @@ def naviguer_vers(cle_page: str) -> None:
     pages = st.session_state.get("pages", {})
     if cle_page in pages:
         st.switch_page(pages[cle_page])
+
+
+
+def construire_tableau_validation_dwsim(
+    res_a: ResultatSectionA,
+    res_b: ResultatSectionB,
+) -> pd.DataFrame:
+    """Construit le tableau de validation comparant les résultats calculés aux résultats DWSIM."""
+    refs_dwsim = [
+        (
+            "Gypse formé (S4, Section A)",
+            res_a.indicateurs["gypse_forme_th"],
+            284.231,
+            3,
+            "t/h",
+            "281 t/h",
+            "Légère variation stœchiométrique ou paramétrique par rapport à DWSIM.",
+        ),
+        (
+            "Acide 28 % P₂O₅ (S11, Section A)",
+            res_a.indicateurs["acide_28_th"],
+            201.111,
+            3,
+            "t/h",
+            "≈ 201.2 t/h (38.7 % H3PO4)",
+            "Légère différence liée à la boucle de recyclage REC-1.",
+        ),
+        (
+            "Acide 52,5 % P₂O₅ total (4 échelons, S19×4)",
+            res_b.indicateurs["acide_52_5_total_th"],
+            107.400,
+            3,
+            "t/h",
+            "105.8 à 110.3 t/h",
+            "Dépend du débit S11 et de la fraction d'évaporation EV-1.",
+        ),
+        (
+            "Eau évaporée concentration (4 échelons, S17×4)",
+            res_b.indicateurs["eau_evaporee_total_th"],
+            93.800,
+            3,
+            "t/h",
+            "91.3 t/h",
+            "Dépend du débit d'eau dans S14 et du taux d'évaporation EV-1.",
+        ),
+        (
+            "Bilan global Section A (sorties S6+S9+S11)",
+            res_a.indicateurs["sorties_totales_th"],
+            699.900,
+            3,
+            "t/h",
+            "Entrées S1+S2+S7 = 699.9 t/h",
+            "Micro-écart dû aux masses molaires ou aux paramètres d'entrée.",
+        ),
+        (
+            "Pertes P₂O₅ au gâteau (S9)",
+            res_a.indicateurs["p2o5_total_perdu_gateau_th"],
+            8.90,
+            2,
+            "t/h",
+            "—",
+            "Variation des pertes solubles/inattaquées dans le gâteau S9.",
+        ),
+        (
+            "Rendement P₂O₅ (Section A)",
+            res_a.indicateurs["rendement_p2o5_pct"],
+            86.35,
+            2,
+            "%",
+            "—",
+            "Variation du rendement d'extraction P₂O₅ selon la conversion et le lavage.",
+        ),
+        (
+            "Titre P₂O₅ de S11",
+            res_a.indicateurs["teneur_p2o5_s11_pct"],
+            28.02,
+            2,
+            "%",
+            "≈ 28 % P₂O₅",
+            "Variation de concentration acide liée au lavage ou à l'attaque.",
+        ),
+    ]
+    lignes: List[Dict[str, object]] = []
+    for indicateur, calc, dwsim, dec, unite, repere, expl_ecart in refs_dwsim:
+        ecart_pct = 100.0 * (calc - dwsim) / dwsim if dwsim != 0.0 else 0.0
+        statut = "OK" if abs(ecart_pct) < 1.0 else "À EXPLIQUER"
+        lignes.append(
+            {
+                "indicateur": indicateur,
+                "valeur calculée": f"{calc:.{dec}f}",
+                "résultat DWSIM": f"{dwsim:.{dec}f}",
+                "unité": unite,
+                "écart (%)": f"{ecart_pct:+.3f}",
+                "statut": statut,
+                "repère PMP": repere,
+                "explication": "Conforme (< 1 %)" if statut == "OK" else expl_ecart,
+            }
+        )
+    return pd.DataFrame(lignes)
 
 
 def generer_excel_bytes(
@@ -852,6 +933,8 @@ def render_kpi_bandeau(res_a: ResultatSectionA, res_b: ResultatSectionB) -> None
 
 def render_validation_html(df_validation: pd.DataFrame) -> None:
     """Affiche le tableau de validation HTML stylisé avec badges OK / À EXPLIQUER."""
+    col_ref = "résultat DWSIM" if "résultat DWSIM" in df_validation.columns else "valeur attendue"
+    titre_ref = "Résultat DWSIM" if col_ref == "résultat DWSIM" else "Valeur attendue"
     rows_html: List[str] = []
     for _, row in df_validation.iterrows():
         badge_cls = "pill-ok" if row["statut"] == "OK" else "pill-warn"
@@ -859,12 +942,12 @@ def render_validation_html(df_validation: pd.DataFrame) -> None:
             f"<tr>"
             f"<td><strong>{row['indicateur']}</strong></td>"
             f"<td style='font-variant-numeric:tabular-nums'>{row['valeur calculée']}</td>"
-            f"<td style='font-variant-numeric:tabular-nums'>{row['valeur attendue']}</td>"
+            f"<td style='font-variant-numeric:tabular-nums'>{row[col_ref]}</td>"
             f"<td>{row['unité']}</td>"
             f"<td style='font-variant-numeric:tabular-nums'>{row['écart (%)']}</td>"
             f"<td><span class='{badge_cls}'>{row['statut']}</span></td>"
             f"<td>{row['repère PMP']}</td>"
-            f"<td style='color:#94A3B8'>{row['explication']}</td>"
+            f"<td style='color:#CBD5E1'>{row['explication']}</td>"
             f"</tr>"
         )
     st.markdown(
@@ -875,7 +958,7 @@ def render_validation_html(df_validation: pd.DataFrame) -> None:
               <tr>
                 <th>Indicateur</th>
                 <th>Valeur calculée</th>
-                <th>Valeur attendue</th>
+                <th>{titre_ref}</th>
                 <th>Unité</th>
                 <th>Écart (%)</th>
                 <th>Statut</th>
@@ -896,7 +979,7 @@ def render_footer_pmp() -> None:
     st.markdown(
         """
         <div class="pmp-footer">
-          PMP SimPro • Moteur de calcul : CoolProp &amp; Wegstein solver • Bilans Matière &amp; Énergie (Dihydrate)
+          PMP SimPro • Groupe 14 (EC 2026) • DWSIM 9.0.5, CoolProp &amp; Solveur Wegstein • Procédé Dihydrate
         </div>
         """,
         unsafe_allow_html=True,
@@ -1307,6 +1390,61 @@ def tracer_schema_flowsheet(
     return fig
 
 
+def render_image_inline(
+    image_bytes: bytes,
+    caption: str = "",
+    mime: str = "image/png",
+) -> None:
+    """Affiche une image encodée en base64 inline (évite la route /media/ de Starlette)."""
+    b64 = base64.b64encode(image_bytes).decode("ascii")
+    caption_html = (
+        f'<figcaption style="text-align:center;color:#94A3B8;font-size:0.85rem;margin-top:0.45rem;">'
+        f"{html.escape(caption)}</figcaption>"
+        if caption
+        else ""
+    )
+    st.markdown(
+        f"""
+        <figure style="margin:0.5rem 0 1.25rem 0;">
+          <img src="data:{mime};base64,{b64}"
+               style="width:100%;height:auto;border-radius:10px;border:1px solid #334155;background:#FFFFFF;display:block;" />
+          {caption_html}
+        </figure>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_pyplot_inline(fig: plt.Figure, caption: str = "") -> None:
+    """Convertit une figure Matplotlib en PNG inline et ferme la figure."""
+    buf = BytesIO()
+    fig.savefig(buf, format="png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    render_image_inline(buf.getvalue(), caption=caption)
+
+
+def render_schema_flowsheet(
+    res_a: ResultatSectionA,
+    res_b: ResultatSectionB,
+    activer_hx1: bool,
+) -> None:
+    """Affiche le schéma DWSIM annoté (Sections A et B) puis le flowsheet dynamique."""
+    st.subheader("Schéma du procédé DWSIM — Sections A et B")
+    chemin_image = ASSETS_DIR / "flowsheet_dwsim_ab.png"
+    if chemin_image.exists():
+        render_image_inline(
+            chemin_image.read_bytes(),
+            caption=(
+                "Flowsheet DWSIM annoté : Zone de cristallisation du gypse (Section A) "
+                "et Zone d'évaporation / concentration (Section B)."
+            ),
+        )
+
+    st.subheader("Schéma dynamique du procédé (Style DWSIM — Sections A et B)")
+    fig_schema = tracer_schema_flowsheet(res_a, res_b, activer_hx1)
+    render_pyplot_inline(fig_schema)
+
+
 def tracer_convergence(
     hist_a: List[Dict[str, float]],
     hist_b: List[Dict[str, float]],
@@ -1340,107 +1478,4 @@ def tracer_convergence(
         leg.get_frame().set_alpha(0.9)
 
     fig.tight_layout(pad=1.2)
-    return fig
-
-
-def executer_sensibilite(
-    params_a_base: ParametresSectionA,
-    params_b_base: ParametresSectionB,
-) -> Dict[str, pd.DataFrame]:
-    """Calcule les courbes de sensibilité sur R1, H2SO4 (S2) et eau de lavage (S7)."""
-    solveur = ParametresSolveur()
-    resultats: Dict[str, pd.DataFrame] = {}
-
-    def evaluer_point(pa: ParametresSectionA) -> Dict[str, float]:
-        ra = executer_section_A(pa, solveur)
-        rb = executer_section_B(ra.flux["S11"], params_b_base, solveur)
-        return {
-            "p2o5_s11_pct": ra.indicateurs["teneur_p2o5_s11_pct"],
-            "p2o5_s19_pct": rb.indicateurs["teneur_p2o5_s19_pct"],
-            "gypse_th": ra.indicateurs["gypse_forme_th"],
-            "vapeur_echelon_th": rb.indicateurs["vapeur_h1_echelon_th"],
-        }
-
-    c_min, c_max, n_c = SENSIBILITE_CONFIG["conversion_r1_pct"]
-    lignes_r1: List[Dict[str, float]] = []
-    for val in np.linspace(c_min, c_max, n_c):
-        met = evaluer_point(replace(params_a_base, conversion_r1=float(val) / PCT_CENT))
-        met["parametre"] = float(val)
-        lignes_r1.append(met)
-    resultats["conversion_r1"] = pd.DataFrame(lignes_r1)
-
-    h_min, h_max, n_h = SENSIBILITE_CONFIG["debit_h2so4_th"]
-    lignes_h2so4: List[Dict[str, float]] = []
-    for val in np.linspace(h_min, h_max, n_h):
-        met = evaluer_point(replace(params_a_base, debit_h2so4_s2_th=float(val)))
-        met["parametre"] = float(val)
-        lignes_h2so4.append(met)
-    resultats["debit_h2so4"] = pd.DataFrame(lignes_h2so4)
-
-    w_min, w_max, n_w = SENSIBILITE_CONFIG["debit_eau_lavage_th"]
-    lignes_eau: List[Dict[str, float]] = []
-    for val in np.linspace(w_min, w_max, n_w):
-        met = evaluer_point(replace(params_a_base, debit_eau_lavage_s7_th=float(val)))
-        met["parametre"] = float(val)
-        lignes_eau.append(met)
-    resultats["debit_eau_lavage"] = pd.DataFrame(lignes_eau)
-
-    return resultats
-
-
-def tracer_sensibilite(sens: Dict[str, pd.DataFrame]) -> plt.Figure:
-    """Trace la grille 3x3 des courbes de sensibilité (thème sombre PMP SimPro)."""
-    fig, axes = plt.subplots(3, 3, figsize=(13.5, 9.8))
-    fig.patch.set_facecolor("#111927")
-
-    colonnes = [
-        ("conversion_r1", "Conversion R1 (%)"),
-        ("debit_h2so4", "Débit H2SO4 S2 (t/h)"),
-        ("debit_eau_lavage", "Eau de lavage S7 (t/h)"),
-    ]
-    lignes = [
-        ("p2o5_s11_pct", "Teneur P2O5 S11 (%)", "#38BDF8", "p2o5_s19_pct", "P2O5 S19 (%)"),
-        ("gypse_th", "Gypse formé S4 (t/h)", "#22C55E", None, None),
-        ("vapeur_echelon_th", "Vapeur H-1 / échelon (t/h)", "#EF4444", None, None),
-    ]
-
-    for row_idx, (y_col, y_label, couleur, y_col2, y_label2) in enumerate(lignes):
-        for col_idx, (cle_df, x_label) in enumerate(colonnes):
-            ax = axes[row_idx, col_idx]
-            ax.set_facecolor("#162032")
-            df = sens[cle_df]
-            ax.plot(df["parametre"], df[y_col], marker="o", markersize=4, color=couleur, lw=1.9, label=y_label)
-            if y_col2 is not None and y_label2 is not None:
-                ax2 = ax.twinx()
-                ax2.plot(
-                    df["parametre"],
-                    df[y_col2],
-                    marker="s",
-                    markersize=3.5,
-                    linestyle="--",
-                    color="#F97316",
-                    lw=1.6,
-                    label=y_label2,
-                )
-                if col_idx == len(colonnes) - 1:
-                    ax2.set_ylabel(y_label2, fontsize=8.5, color="#F97316")
-                ax2.tick_params(axis="y", labelsize=8, colors="#F97316")
-                for spine2 in ax2.spines.values():
-                    spine2.set_color("#283548")
-            if row_idx == len(lignes) - 1:
-                ax.set_xlabel(x_label, fontsize=9, color="#CBD5E1")
-            if col_idx == 0:
-                ax.set_ylabel(y_label, fontsize=9, color="#CBD5E1")
-            for spine in ax.spines.values():
-                spine.set_color("#283548")
-            ax.grid(True, color="#263348", alpha=0.75, linewidth=0.7)
-            ax.tick_params(labelsize=8, colors="#94A3B8")
-
-    fig.suptitle(
-        "Analyse de sensibilité : paramètres d'attaque/lavage vs performances",
-        fontsize=12,
-        fontweight="bold",
-        color="#F8FAFC",
-    )
-    fig.tight_layout(rect=[0, 0, 1, 0.96])
     return fig

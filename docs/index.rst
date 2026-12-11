@@ -1,5 +1,5 @@
 Groupe 14 — Documentation scientifique
-=============================================
+======================================
 
 **Intégration de la cristallisation du gypse et de la concentration par évaporation dans la production d’acide phosphorique par voie humide.**
 
@@ -7,9 +7,10 @@ Groupe 14 — Documentation scientifique
 
 .. note::
 
-   Cette documentation constitue le rapport scientifique du projet.
-   Les pages initiales sont des consignes à développer ; elles ne décrivent
-   pas une étude déjà réalisée.
+   Cette documentation constitue le rapport scientifique complet du projet
+   **EC-2026-G14** : description du procédé, modélisation mathématique et
+   thermodynamique, simulations **DWSIM** et **Python**, interface
+   **Streamlit (PMP SimPro)**, validation croisée et analyse d'optimisation.
 
 .. toctree::
    :maxdepth: 2

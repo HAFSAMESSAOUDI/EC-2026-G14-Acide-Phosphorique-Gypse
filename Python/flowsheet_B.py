@@ -15,7 +15,6 @@ from blocks import (
     diviseur_circulation,
     evaporateur_ev1,
     melangeur,
-    pompe_circulation,
     prechauffeur_hx1,
     rechauffeur_h1,
     resoudre_wegstein,
@@ -38,7 +37,6 @@ class ResultatSectionB:
     flux: Dict[str, Flux]
     infos_hx1: Dict[str, float]
     infos_ev1: Dict[str, float]
-    infos_p1: Dict[str, float]
     infos_h1: Dict[str, float]
     infos_c1: Dict[str, float]
     historique_convergence: List[Dict[str, float]]
@@ -98,7 +96,7 @@ def executer_section_B(
             nom="S21",
             debits_kgh=debits_s21,
             temperature_c=t21_guess,
-            pression_bar=cfg.pression_ev1_bar + cfg.delta_p_p1_bar,
+            pression_bar=cfg.pression_ev1_bar,
         )
 
         # 1. HX-1 : préchauffage optionnel de S14 -> S15 avec les condensats de H-1
@@ -146,19 +144,9 @@ def executer_section_B(
             nom_produit="S19",
         )
 
-        # 5. P-1 : pompe de circulation (ΔP = 1 bar)
-        s20, infos_p1 = pompe_circulation(
-            flux_entree=s18,
-            delta_p_bar=cfg.delta_p_p1_bar,
-            rendement=cfg.rendement_p1,
-            masse_volumique_kgm3=cfg.masse_volumique_acide_conc_kgm3,
-            cp_kj_kgk=cfg.cp_acide_conc_kj_kgk,
-            nom_sortie="S20",
-        )
-
-        # 6. H-1 : réchauffeur vapeur à 3 bar -> sortie à 85.1 °C
+        # 5. H-1 : réchauffeur vapeur à 3 bar -> sortie à 85.1 °C
         s21_calc, infos_h1 = rechauffeur_h1(
-            flux_entree=s20,
+            flux_entree=s18,
             temperature_sortie_c=cfg.temperature_sortie_h1_c,
             cp_kj_kgk=cfg.cp_acide_conc_kj_kgk,
             pression_vapeur_bar=cfg.pression_vapeur_h1_bar,
@@ -184,14 +172,12 @@ def executer_section_B(
             "S17": s17,
             "S18": s18,
             "S19": s19,
-            "S20": s20,
             "S21": s21,
         }
         return g_tear, {
             "flux": flux_map,
             "infos_hx1": infos_hx1,
             "infos_ev1": infos_ev1,
-            "infos_p1": infos_p1,
             "infos_h1": infos_h1,
         }
 
@@ -210,10 +196,9 @@ def executer_section_B(
     flux_map: Dict[str, Flux] = etat_final["flux"]  # type: ignore[assignment]
     infos_hx1: Dict[str, float] = etat_final["infos_hx1"]  # type: ignore[assignment]
     infos_ev1: Dict[str, float] = etat_final["infos_ev1"]  # type: ignore[assignment]
-    infos_p1: Dict[str, float] = etat_final["infos_p1"]  # type: ignore[assignment]
     infos_h1: Dict[str, float] = etat_final["infos_h1"]  # type: ignore[assignment]
 
-    # 7. C-1 : condensation de S17 sous vide à 40 °C par eau de mer
+    # 6. C-1 : condensation de S17 sous vide à 40 °C par eau de mer
     s_cond_c1, infos_c1 = condenseur_c1(
         flux_vapeur=flux_map["S17"],
         temperature_sortie_c=cfg.temperature_sortie_c1_c,
@@ -248,14 +233,12 @@ def executer_section_B(
         "vapeur_h1_total_th": infos_h1["debit_vapeur_th"] * nb,
         "q_c1_mw": infos_c1["q_c1_mw"],
         "eau_mer_c1_th": infos_c1["debit_eau_mer_th"],
-        "w_p1_mw": infos_p1["w_p1_mw"],
     }
 
     return ResultatSectionB(
         flux=flux_map,
         infos_hx1=infos_hx1,
         infos_ev1=infos_ev1,
-        infos_p1=infos_p1,
         infos_h1=infos_h1,
         infos_c1=infos_c1,
         historique_convergence=historique,

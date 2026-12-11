@@ -47,8 +47,7 @@ Le menu latéral suit l'ordre ci-dessous :
 5. **Flowsheet B** (`GUI/pages/flowsheet_b.py`) : bilans matière et énergie de la Section B (flux `S14` à `S21` et condensat `C-1`) et schéma du procédé.
 6. **Validation** (`GUI/pages/validation.py`) : comparaison aux repères PMP (`OK` si écart relatif $< 1\,\%$, sinon `À EXPLIQUER`).
 7. **Convergence** (`GUI/pages/convergence.py`) : suivi de l'erreur relative Wegstein (critère $< 10^{-6}$) pour `REC-1` et la boucle `S21`.
-8. **Sensibilité** (`GUI/pages/sensibilite.py`) : grille 3×3 montrant l'effet de la conversion `R1`, du débit $\text{H}_2\text{SO}_4$ (`S2`) et de l'eau de lavage (`S7`).
-9. **Export et à propos** (`GUI/pages/export_a_propos.py`) : téléchargement du classeur Excel (`.xlsx`), aperçu des flux et présentation du projet.
+8. **Export et à propos** (`GUI/pages/export_a_propos.py`) : téléchargement du classeur Excel (`.xlsx`), aperçu des flux et présentation du projet.
 
 ## Entrées, unités et plages de validité
 
@@ -90,8 +89,7 @@ Tous les paramètres sont configurables depuis la page **Paramètres** :
 2. **Flowsheet A et Flowsheet B** : débits massiques par espèce (`t/h`), température (`°C`), pression (`bar`), bilans énergétiques et schéma annoté des blocs et courants principaux.
 3. **Validation** : comparaison aux repères PMP (`OK` si écart relatif $< 1\,\%$, sinon `À EXPLIQUER` avec justification).
 4. **Convergence** : évolution de l'erreur relative de la méthode de Wegstein (critère $< 10^{-6}$) pour `REC-1` et la boucle de circulation `S21`.
-5. **Sensibilité** : grille 3×3 montrant l'effet de la conversion `R1`, du débit $\text{H}_2\text{SO}_4$ (`S2`) et de l'eau de lavage (`S7`) sur les titres $\text{P}_2\text{O}_5$, le gypse et la vapeur `H-1`.
-6. **Export et à propos** : bouton `Exporter le bilan Excel (.xlsx)` générant les onglets `Flux_S1_S21`, `Validation` et `Parametres`.
+5. **Export et à propos** : bouton `Exporter le bilan Excel (.xlsx)` générant les onglets `Flux_S1_S21`, `Validation` et `Parametres`.
 
 ## Scénario de démonstration reproductible
 
