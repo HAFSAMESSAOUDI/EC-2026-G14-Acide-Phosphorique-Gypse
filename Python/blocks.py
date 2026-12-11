@@ -8,7 +8,11 @@ Unités internes : kg/h, °C, bar, kJ/kg, kJ/(kg·K), kW.
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
-import CoolProp.CoolProp as CP
+try:
+    import CoolProp.CoolProp as CP
+except (ImportError, OSError):
+    CP = None
+    from iapws import IAPWS97
 import numpy as np
 
 from data import (
@@ -119,42 +123,60 @@ class Flux:
 
 
 def enthalpie_eau_liquide_kj_kg(temperature_c: float, pression_bar: float) -> float:
-    """Enthalpie massique de l'eau liquide (kJ/kg) via CoolProp à (T, P)."""
+    """Enthalpie massique de l'eau liquide (kJ/kg) via CoolProp (ou IAPWS97) à (T, P)."""
     t_k = temperature_c + KELVIN_OFFSET
-    p_pa = pression_bar * PA_PAR_BAR
-    t_sat_k = CP.PropsSI("T", "P", p_pa, "Q", 0, "Water")
+    if CP is not None:
+        p_pa = pression_bar * PA_PAR_BAR
+        t_sat_k = CP.PropsSI("T", "P", p_pa, "Q", 0, "Water")
+        if t_k >= t_sat_k:
+            # Si T >= T_sat à cette pression, renvoie l'état liquide saturé à T
+            return float(CP.PropsSI("H", "T", t_k, "Q", 0, "Water")) / KJ_PAR_MJ
+        return float(CP.PropsSI("H", "P", p_pa, "T", t_k, "Water")) / KJ_PAR_MJ
+    p_mpa = pression_bar * 0.1
+    t_sat_k = float(IAPWS97(P=p_mpa, x=0).T)
     if t_k >= t_sat_k:
-        # Si T >= T_sat à cette pression, renvoie l'état liquide saturé à T
-        return float(CP.PropsSI("H", "T", t_k, "Q", 0, "Water")) / KJ_PAR_MJ
-    return float(CP.PropsSI("H", "P", p_pa, "T", t_k, "Water")) / KJ_PAR_MJ
+        return float(IAPWS97(T=t_k, x=0).h)
+    return float(IAPWS97(P=p_mpa, T=t_k).h)
 
 
 def enthalpie_vapeur_eau_kj_kg(temperature_c: float, pression_bar: float) -> float:
-    """Enthalpie massique de la vapeur d'eau (kJ/kg) via CoolProp à (T, P)."""
+    """Enthalpie massique de la vapeur d'eau (kJ/kg) via CoolProp (ou IAPWS97) à (T, P)."""
     t_k = temperature_c + KELVIN_OFFSET
-    p_pa = pression_bar * PA_PAR_BAR
-    t_sat_k = CP.PropsSI("T", "P", p_pa, "Q", 1, "Water")
+    if CP is not None:
+        p_pa = pression_bar * PA_PAR_BAR
+        t_sat_k = CP.PropsSI("T", "P", p_pa, "Q", 1, "Water")
+        if t_k <= t_sat_k:
+            return float(CP.PropsSI("H", "P", p_pa, "Q", 1, "Water")) / KJ_PAR_MJ
+        return float(CP.PropsSI("H", "P", p_pa, "T", t_k, "Water")) / KJ_PAR_MJ
+    p_mpa = pression_bar * 0.1
+    t_sat_k = float(IAPWS97(P=p_mpa, x=1).T)
     if t_k <= t_sat_k:
-        return float(CP.PropsSI("H", "P", p_pa, "Q", 1, "Water")) / KJ_PAR_MJ
-    return float(CP.PropsSI("H", "P", p_pa, "T", t_k, "Water")) / KJ_PAR_MJ
+        return float(IAPWS97(P=p_mpa, x=1).h)
+    return float(IAPWS97(P=p_mpa, T=t_k).h)
 
 
 def enthalpie_vapeur_saturee_kj_kg(pression_bar: float) -> float:
-    """Enthalpie massique de la vapeur saturée (Q=1) à P (kJ/kg) via CoolProp."""
-    p_pa = pression_bar * PA_PAR_BAR
-    return float(CP.PropsSI("H", "P", p_pa, "Q", 1, "Water")) / KJ_PAR_MJ
+    """Enthalpie massique de la vapeur saturée (Q=1) à P (kJ/kg) via CoolProp (ou IAPWS97)."""
+    if CP is not None:
+        p_pa = pression_bar * PA_PAR_BAR
+        return float(CP.PropsSI("H", "P", p_pa, "Q", 1, "Water")) / KJ_PAR_MJ
+    return float(IAPWS97(P=pression_bar * 0.1, x=1).h)
 
 
 def enthalpie_liquide_sature_kj_kg(pression_bar: float) -> float:
-    """Enthalpie massique du liquide saturé (Q=0) à P (kJ/kg) via CoolProp."""
-    p_pa = pression_bar * PA_PAR_BAR
-    return float(CP.PropsSI("H", "P", p_pa, "Q", 0, "Water")) / KJ_PAR_MJ
+    """Enthalpie massique du liquide saturé (Q=0) à P (kJ/kg) via CoolProp (ou IAPWS97)."""
+    if CP is not None:
+        p_pa = pression_bar * PA_PAR_BAR
+        return float(CP.PropsSI("H", "P", p_pa, "Q", 0, "Water")) / KJ_PAR_MJ
+    return float(IAPWS97(P=pression_bar * 0.1, x=0).h)
 
 
 def temperature_saturation_eau_c(pression_bar: float) -> float:
-    """Température de saturation de l'eau (°C) à P (bar) via CoolProp."""
-    p_pa = pression_bar * PA_PAR_BAR
-    return float(CP.PropsSI("T", "P", p_pa, "Q", 0, "Water")) - KELVIN_OFFSET
+    """Température de saturation de l'eau (°C) à P (bar) via CoolProp (ou IAPWS97)."""
+    if CP is not None:
+        p_pa = pression_bar * PA_PAR_BAR
+        return float(CP.PropsSI("T", "P", p_pa, "Q", 0, "Water")) - KELVIN_OFFSET
+    return float(IAPWS97(P=pression_bar * 0.1, x=0).T) - KELVIN_OFFSET
 
 
 def chaleur_latente_eau_bar_kj_kg(pression_bar: float) -> float:

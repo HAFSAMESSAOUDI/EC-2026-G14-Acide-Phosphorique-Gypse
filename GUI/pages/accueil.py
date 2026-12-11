@@ -1,80 +1,121 @@
 """
-Page d'accueil conforme à la maquette : présentation du projet en deux colonnes
-et bandeau de navigation rapide vers les Flowsheets A/B et les 6 modules.
+Page d'accueil PMP SimPro : hero glassmorphique, CTA de lancement,
+4 cartes KPI avec sparklines SVG et 3 modules de navigation rapide.
 """
 
 import streamlit as st
 
-from core import ASSETS_DIR, naviguer_vers
+from core import naviguer_vers, obtenir_simulation
 
 
-IMAGE_USINE = ASSETS_DIR / "usine_h3po4.jpg"
+sim = obtenir_simulation()
+res_a = sim["res_a"]
+res_b = sim["res_b"]
+params_b = sim["params_b"]
 
-# Partie haute en deux colonnes
-col_gauche, col_droite = st.columns([1.0, 1.12], gap="large", vertical_alignment="center")
+st.markdown(
+    """
+    <div class="pmp-hero">
+      <h1>BIENVENUE SUR PMP SimPro</h1>
+      <div class="pmp-hero-sub">
+        Plateforme Industrielle de Simulation des Bilans Matière et Énergie (Sections A &amp; B)
+      </div>
+      <div class="pmp-hero-desc">
+        Outil de validation et d'optimisation des procédés de fabrication d'acide phosphorique
+        par voie humide en boucle de recyclage Wegstein — compatible DWSIM.
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
-with col_gauche:
+_, cta1, cta2, _ = st.columns([1.4, 1.3, 1.3, 1.4])
+if cta1.button("LANCER LA SIMULATION", type="primary", width="stretch"):
+    naviguer_vers("tableau_de_bord")
+if cta2.button("Explorer le Flowsheet", type="secondary", width="stretch"):
+    naviguer_vers("flowsheet_a")
+
+st.markdown(
+    f"""
+    <div class="pmp-kpi-grid">
+      <div class="pmp-kpi-card">
+        <div class="pmp-kpi-label"><span>Gypse Formé (S4)</span>
+          <svg width="48" height="18"><polyline fill="none" stroke="#F97316" stroke-width="2" points="2,14 14,9 26,12 38,5 46,8"/></svg>
+        </div>
+        <div class="pmp-kpi-value">{res_a.indicateurs['gypse_forme_th']:.2f} t/h</div>
+        <span class="pmp-kpi-badge">● Nominal</span>
+      </div>
+      <div class="pmp-kpi-card">
+        <div class="pmp-kpi-label"><span>Acide 28% P₂O₅ (S11)</span>
+          <svg width="48" height="18"><polyline fill="none" stroke="#FB923C" stroke-width="2" points="2,15 15,10 28,12 38,6 46,4"/></svg>
+        </div>
+        <div class="pmp-kpi-value">{res_a.indicateurs['acide_28_th']:.2f} t/h</div>
+        <span class="pmp-kpi-badge">● Cible atteinte ({res_a.indicateurs['teneur_p2o5_s11_pct']:.1f}%)</span>
+      </div>
+      <div class="pmp-kpi-card">
+        <div class="pmp-kpi-label"><span>Acide 52.5% P₂O₅</span>
+          <svg width="48" height="18"><polyline fill="none" stroke="#EF4444" stroke-width="2" points="2,15 16,12 30,8 46,3"/></svg>
+        </div>
+        <div class="pmp-kpi-value">{res_b.indicateurs['acide_52_5_total_th']:.2f} t/h</div>
+        <span class="pmp-kpi-badge">● {params_b.nb_echelons} échelons</span>
+      </div>
+      <div class="pmp-kpi-card">
+        <div class="pmp-kpi-label"><span>Rendement global P₂O₅</span>
+          <svg width="48" height="18"><polyline fill="none" stroke="#F59E0B" stroke-width="2" points="2,13 18,9 32,7 46,5"/></svg>
+        </div>
+        <div class="pmp-kpi-value">{res_a.indicateurs['rendement_p2o5_pct']:.1f} %</div>
+        <span class="pmp-kpi-badge">● Boucles convergées</span>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+m1, m2, m3 = st.columns(3)
+with m1:
     st.markdown(
         """
-        <div class="accueil-eyebrow">PROJET G14 · EC 2026</div>
-        <h1 class="accueil-titre">Production d'acide phosphorique</h1>
-        <div class="accueil-filet"></div>
-        <div class="accueil-label">RÉSUMÉ</div>
-        <p class="accueil-resume">
-            Ce projet simule la production d'acide phosphorique (H₃PO₄) par voie humide :
-            la roche phosphatée, riche en Ca₃(PO₄)₂, est attaquée par l'acide sulfurique
-            (H₂SO₄), ce qui libère l'acide phosphorique et forme du gypse (CaSO₄), séparé
-            puis lavé à l'eau. Le CaCO₃ réagit aussi et dégage du CO₂, puis l'acide est
-            concentré dans un évaporateur chauffé à la vapeur. Deux schémas, A et B, sont
-            modélisés dans DWSIM puis reproduits en Python pour comparer leurs bilans de
-            matière et valider les résultats.
-        </p>
+        <div class="pmp-module-card">
+          <div class="pmp-module-title">🔀 Module 1 : Simulation des Flux</div>
+          <div class="pmp-module-desc">Suivi complet des débits, températures, pressions, concentrations et capacités énergétiques (S1 à S21).</div>
+        </div>
         """,
         unsafe_allow_html=True,
     )
-    if st.button("Abstract →", key="btn_accueil_abstract"):
-        naviguer_vers("abstract")
+    if st.button("Ouvrir Flux & Énergie", key="mod1", width="stretch"):
+        naviguer_vers("tableau_de_bord")
 
-with col_droite:
-    if IMAGE_USINE.exists():
-        st.image(str(IMAGE_USINE), width="stretch")
-
-# Partie basse : bandeau bleu foncé avec filet vert en haut
-with st.container(key="bandeau_accueil"):
+with m2:
     st.markdown(
-        '<div class="bandeau-label">SCHÉMAS DE PROCÉDÉ (FLOWSHEETS)</div>',
+        """
+        <div class="pmp-module-card">
+          <div class="pmp-module-title">⚙️ Module 2 : Flowsheet Style DWSIM</div>
+          <div class="pmp-module-desc">Sections A (Attaque &amp; Filtration) et B (Concentration sous vide) avec courants d'énergie E1–E12.</div>
+        </div>
+        """,
         unsafe_allow_html=True,
     )
+    if st.button("Ouvrir Flowsheet DWSIM", key="mod2", width="stretch"):
+        naviguer_vers("flowsheet_a")
 
-    col_fs_a, col_fs_b = st.columns(2, gap="medium")
-    with col_fs_a:
-        if st.button(
-            "**Flowsheet A**  →\n\nSchéma de procédé A et bilans de matière",
-            key="btn_accueil_flowsheet_a",
-            width="stretch",
-        ):
-            naviguer_vers("flowsheet_a")
+with m3:
+    st.markdown(
+        """
+        <div class="pmp-module-card">
+          <div class="pmp-module-title">📊 Module 3 : Validation &amp; Sensibilité</div>
+          <div class="pmp-module-desc">Confrontation aux repères PMP, convergence Wegstein et analyse de sensibilité paramétrique.</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if st.button("Ouvrir Validation PMP", key="mod3", width="stretch"):
+        naviguer_vers("validation")
 
-    with col_fs_b:
-        if st.button(
-            "**Flowsheet B**  →\n\nSchéma de procédé B et bilans de matière",
-            key="btn_accueil_flowsheet_b",
-            width="stretch",
-        ):
-            naviguer_vers("flowsheet_b")
-
-    st.write("")
-
-    boutons_secondaires = [
-        ("Tableau de bord", "btn_accueil_tdb", "tableau_de_bord"),
-        ("Paramètres", "btn_accueil_params", "parametres"),
-        ("Validation", "btn_accueil_val", "validation"),
-        ("Convergence", "btn_accueil_conv", "convergence"),
-        ("Sensibilité", "btn_accueil_sens", "sensibilite"),
-        ("Export et à propos", "btn_accueil_export", "export_a_propos"),
-    ]
-    cols_nav = st.columns(len(boutons_secondaires), gap="small")
-    for col, (libelle, cle_btn, cle_page) in zip(cols_nav, boutons_secondaires):
-        with col:
-            if st.button(libelle, key=cle_btn, width="stretch"):
-                naviguer_vers(cle_page)
+st.write("")
+c_abs, c_par, _ = st.columns([1.2, 1.2, 3.6])
+with c_abs:
+    if st.button("Abstract du procédé →", key="btn_accueil_abstract", width="stretch"):
+        naviguer_vers("abstract")
+with c_par:
+    if st.button("Paramètres détaillés →", key="btn_accueil_params", width="stretch"):
+        naviguer_vers("parametres")

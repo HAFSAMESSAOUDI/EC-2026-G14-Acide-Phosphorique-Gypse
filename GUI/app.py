@@ -1,6 +1,6 @@
 """
-Point d'entrée de l'interface Streamlit multipage pour la simulation et la
-validation du bilan matière et énergie d'une unité d'acide phosphorique
+Point d'entrée de l'interface Streamlit multipage PMP SimPro pour la simulation
+et la validation du bilan matière et énergie d'une unité d'acide phosphorique
 (procédé dihydrate, base PMP).
 
 Lancement : streamlit run GUI/app.py
@@ -19,14 +19,19 @@ import os
 
 import streamlit as st
 
-from core import initialiser_etat
+from core import (
+    initialiser_etat,
+    render_footer_pmp,
+    render_header_pmp,
+    render_sidebar_pmp,
+)
 from style import appliquer_style_commun
 
 
 def main() -> None:
-    """Configure la navigation multipage et l'état partagé de l'application."""
+    """Configure la navigation multipage PMP SimPro et l'état partagé."""
     st.set_page_config(
-        page_title="Acide Phosphorique (Dihydrate PMP) — Bilan M&E",
+        page_title="PMP SimPro — Acide Phosphorique (Dihydrate)",
         layout="wide",
         initial_sidebar_state="expanded",
     )
@@ -43,7 +48,7 @@ def main() -> None:
         ),
         "tableau_de_bord": st.Page(
             "pages/tableau_de_bord.py",
-            title="Tableau de bord",
+            title="Flux (S1 à S21)",
             icon=":material/dashboard:",
         ),
         "parametres": st.Page(
@@ -63,17 +68,17 @@ def main() -> None:
         ),
         "validation": st.Page(
             "pages/validation.py",
-            title="Validation",
+            title="Validation PMP",
             icon=":material/verified:",
         ),
         "convergence": st.Page(
             "pages/convergence.py",
-            title="Convergence",
+            title="Convergence Wegstein",
             icon=":material/trending_down:",
         ),
         "sensibilite": st.Page(
             "pages/sensibilite.py",
-            title="Sensibilité",
+            title="Analyse de Sensibilité",
             icon=":material/analytics:",
         ),
         "export_a_propos": st.Page(
@@ -90,8 +95,18 @@ def main() -> None:
     }
     st.session_state["pages"] = pages
 
-    page_courante = st.navigation(list(pages.values()), position="sidebar")
+    page_courante = st.navigation(list(pages.values()), position="hidden")
+
+    cle_active = "accueil"
+    for cle, pg in pages.items():
+        if pg == page_courante:
+            cle_active = cle
+            break
+
+    render_sidebar_pmp()
+    render_header_pmp(cle_active)
     page_courante.run()
+    render_footer_pmp()
 
 
 if __name__ == "__main__":

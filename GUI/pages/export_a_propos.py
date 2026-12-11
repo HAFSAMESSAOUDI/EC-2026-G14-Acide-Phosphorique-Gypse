@@ -9,6 +9,7 @@ from core import generer_excel_bytes, obtenir_simulation
 
 sim = obtenir_simulation()
 df_flux = sim["df_flux"]
+df_energie = sim["df_energie"]
 df_validation = sim["df_validation"]
 params_a = sim["params_a"]
 params_b = sim["params_b"]
@@ -17,11 +18,11 @@ st.title("Export et à propos")
 
 st.subheader("Export du bilan complet (.xlsx)")
 st.write(
-    "Téléchargez le classeur Excel regroupant les trois onglets issus de la simulation courante : "
-    "`Flux_S1_S21`, `Validation` et `Parametres`."
+    "Téléchargez le classeur Excel regroupant les quatre onglets issus de la simulation courante : "
+    "`Flux_S1_S21`, `Energie_Blocs`, `Validation` et `Parametres`."
 )
 
-excel_bytes = generer_excel_bytes(df_flux, df_validation, params_a, params_b)
+excel_bytes = generer_excel_bytes(df_flux, df_validation, params_a, params_b, df_energie=df_energie)
 st.download_button(
     label="Exporter le bilan Excel (.xlsx)",
     data=excel_bytes,
@@ -32,6 +33,9 @@ st.download_button(
 
 with st.expander("Aperçu du tableau complet des flux (S1 à S21)", expanded=False):
     st.dataframe(df_flux, width="stretch", hide_index=True)
+
+with st.expander("Aperçu des capacités énergétiques par bloc (E1–E8)", expanded=False):
+    st.dataframe(df_energie, width="stretch", hide_index=True)
 
 st.divider()
 st.subheader("À propos du projet")

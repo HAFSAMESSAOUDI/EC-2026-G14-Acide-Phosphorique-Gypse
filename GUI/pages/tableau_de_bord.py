@@ -33,6 +33,7 @@ else:
 
 res_a = sim["res_a"]
 res_b = sim["res_b"]
+df_energie = sim["df_energie"]
 params_a = sim["params_a"]
 params_b = sim["params_b"]
 
@@ -58,6 +59,9 @@ k3.metric(
     f"{ca3po4_2_residuel_th:.2f} t/h",
     f"Conv. R1 : {params_a.conversion_r1 * 100.0:.1f} %",
 )
+
+with st.expander("Capacités énergétiques à la sortie de chaque bloc (E1–E8)", expanded=False):
+    st.dataframe(df_energie, width="stretch", hide_index=True)
 
 with col_info:
     hx1_txt = "activé" if params_b.activer_hx1 else "désactivé"

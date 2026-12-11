@@ -1,221 +1,355 @@
 """
-Feuille de style CSS commune pour l'application Streamlit multipage
-(thème sombre bleu nuit #0B2540, panneaux #0E2F4F, accent vert #A8D13D).
+Feuille de style CSS commune pour l'interface Streamlit PMP SimPro
+(thème sombre industriel glassmorphique #0A101D / #0E1726, accent orange #F97316).
 """
 
 import streamlit as st
 
-COULEUR_FOND = "#0B2540"
-COULEUR_PANNEAU = "#0E2F4F"
-COULEUR_ACCENT = "#A8D13D"
-COULEUR_ACCENT_HOVER = "#BBE054"
+COULEUR_FOND = "#0B111E"
+COULEUR_PANNEAU = "#131C2B"
+COULEUR_ACCENT = "#F97316"
+COULEUR_ACCENT_HOVER = "#EA580C"
 COULEUR_TEXTE = "#F1F5F9"
-COULEUR_TEXTE_SECONDAIRE = "#CBD5E1"
+COULEUR_TEXTE_SECONDAIRE = "#94A3B8"
 
 
 def appliquer_style_commun() -> None:
-    """Injecte le CSS commun du thème sombre dans la page Streamlit courante."""
+    """Injecte le CSS global PMP SimPro dans la page Streamlit courante."""
     st.markdown(
-        f"""
+        """
         <style>
-        /* Fond global et barre latérale */
-        .stApp {{
-            background-color: {COULEUR_FOND};
-            color: {COULEUR_TEXTE};
-        }}
-        section[data-testid="stSidebar"] {{
-            background-color: {COULEUR_PANNEAU};
-            border-right: 1px solid rgba(168, 209, 61, 0.25);
-        }}
-        section[data-testid="stSidebar"] * {{
-            color: {COULEUR_TEXTE};
-        }}
+        /* Fond global industriel sombre */
+        .stApp {
+            background:
+                radial-gradient(circle at 18% 12%, rgba(30, 64, 110, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 85% 88%, rgba(249, 115, 22, 0.10) 0%, transparent 42%),
+                linear-gradient(180deg, #0A101D 0%, #0E1726 55%, #0A101D 100%);
+            color: #F1F5F9;
+        }
+        [data-testid="stHeader"] {
+            background: transparent;
+        }
+        .block-container {
+            padding-top: 1.1rem !important;
+            padding-bottom: 2rem !important;
+            max-width: 1440px;
+        }
+        h1, h2, h3, h4 {
+            color: #F8FAFC;
+        }
 
-        /* Titres et texte */
-        h1, h2, h3, h4 {{
-            color: #FFFFFF;
-        }}
+        /* Barre latérale */
+        section[data-testid="stSidebar"] {
+            background: rgba(15, 23, 38, 0.92);
+            border-right: 1px solid rgba(148, 163, 184, 0.14);
+        }
+        section[data-testid="stSidebar"] .stMarkdown h2,
+        section[data-testid="stSidebar"] .stMarkdown h3 {
+            color: #F8FAFC;
+            letter-spacing: 0.01em;
+        }
 
-        /* Cartes métriques */
-        div[data-testid="stMetric"] {{
-            background-color: {COULEUR_PANNEAU};
-            border: 1px solid rgba(168, 209, 61, 0.28);
-            border-radius: 10px;
-            padding: 0.9rem 1.1rem;
-        }}
-        div[data-testid="stMetric"] label {{
-            color: {COULEUR_TEXTE_SECONDAIRE} !important;
-        }}
-        div[data-testid="stMetric"] div[data-testid="stMetricValue"] {{
-            color: #FFFFFF !important;
-        }}
-
-        /* Panneau d'information générique */
-        .panneau-sombre {{
-            background-color: {COULEUR_PANNEAU};
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 10px;
-            padding: 1.15rem 1.3rem;
-            margin-bottom: 1rem;
-        }}
-
-        /* Page d'accueil : bloc gauche */
-        .accueil-eyebrow {{
-            color: {COULEUR_ACCENT};
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            margin-bottom: 0.45rem;
-        }}
-        .accueil-titre {{
-            color: #FFFFFF;
-            font-size: 2.55rem;
+        /* Navbar supérieure PMP SimPro */
+        .pmp-navbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+            background: rgba(17, 25, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+        }
+        .pmp-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .pmp-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #F97316, #C2410C);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-weight: 800;
-            line-height: 1.12;
-            margin: 0 0 0.85rem 0;
-        }}
-        .accueil-filet {{
-            width: 48px;
-            height: 3px;
-            background-color: {COULEUR_ACCENT};
-            border-radius: 2px;
-            margin-bottom: 0.9rem;
-        }}
-        .accueil-label {{
-            color: {COULEUR_TEXTE_SECONDAIRE};
-            font-size: 0.74rem;
-            font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            margin-bottom: 0.45rem;
-        }}
-        .accueil-resume {{
-            color: #E2E8F0;
-            font-size: 0.96rem;
-            line-height: 1.62;
-            margin: 0;
-        }}
-
-        /* Page d'accueil : bandeau bas */
-        .st-key-bandeau_accueil {{
-            background-color: {COULEUR_PANNEAU};
-            border-top: 2px solid {COULEUR_ACCENT};
-            border-radius: 0 0 10px 10px;
-            padding: 1.35rem 1.5rem 1.5rem 1.5rem;
-            margin-top: 1.1rem;
-        }}
-        .bandeau-label {{
-            color: {COULEUR_TEXTE_SECONDAIRE};
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            margin-bottom: 0.85rem;
-        }}
-
-        /* Gros boutons verts Flowsheet A / B sur l'accueil */
-        .st-key-btn_accueil_flowsheet_a button,
-        .st-key-btn_accueil_flowsheet_b button {{
-            background-color: {COULEUR_ACCENT};
-            color: {COULEUR_FOND};
-            border: none;
-            border-radius: 10px;
-            padding: 0.95rem 1.25rem;
-            min-height: 4.5rem;
-            font-weight: 700;
-            text-align: left;
-            justify-content: flex-start;
-            transition: background-color 0.15s ease, transform 0.1s ease;
-        }}
-        .st-key-btn_accueil_flowsheet_a button:hover,
-        .st-key-btn_accueil_flowsheet_b button:hover {{
-            background-color: {COULEUR_ACCENT_HOVER};
-            color: {COULEUR_FOND};
-        }}
-        .st-key-btn_accueil_flowsheet_a button p,
-        .st-key-btn_accueil_flowsheet_b button p {{
-            color: {COULEUR_FOND};
-            font-size: 0.96rem;
-            line-height: 1.35;
-            margin: 0;
-        }}
-
-        /* Rangée des 6 boutons à contour blanc sur l'accueil + bouton Abstract */
-        .st-key-btn_accueil_abstract button,
-        .st-key-btn_accueil_tdb button,
-        .st-key-btn_accueil_params button,
-        .st-key-btn_accueil_val button,
-        .st-key-btn_accueil_conv button,
-        .st-key-btn_accueil_sens button,
-        .st-key-btn_accueil_export button {{
-            background-color: transparent;
             color: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.55);
-            border-radius: 8px;
-            padding: 0.55rem 0.75rem;
+            font-size: 16px;
+            box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+        }
+        .pmp-brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #F8FAFC;
+            line-height: 1.1;
+        }
+        .pmp-brand-sub {
+            font-size: 11.5px;
+            color: #94A3B8;
+        }
+        .pmp-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #34D399;
+            font-size: 12px;
             font-weight: 600;
-            font-size: 0.88rem;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }}
-        .st-key-btn_accueil_abstract button {{
-            border-color: {COULEUR_ACCENT};
-            color: {COULEUR_ACCENT};
-            margin-top: 0.85rem;
-            padding: 0.55rem 1.2rem;
-        }}
-        .st-key-btn_accueil_abstract button:hover,
-        .st-key-btn_accueil_tdb button:hover,
-        .st-key-btn_accueil_params button:hover,
-        .st-key-btn_accueil_val button:hover,
-        .st-key-btn_accueil_conv button:hover,
-        .st-key-btn_accueil_sens button:hover,
-        .st-key-btn_accueil_export button:hover {{
-            border-color: {COULEUR_ACCENT};
-            background-color: rgba(168, 209, 61, 0.14);
+        }
+        .pmp-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10B981;
+            box-shadow: 0 0 8px #10B981;
+        }
+
+        /* Boutons de navigation et CTA */
+        div[data-testid="stHorizontalBlock"] .stButton > button {
+            border-radius: 9px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            padding: 0.44rem 0.68rem !important;
+            transition: all 0.16s ease !important;
+        }
+        div[data-testid="stHorizontalBlock"] .stButton > button[kind="secondary"] {
+            background: rgba(23, 33, 51, 0.75) !important;
+            border: 1px solid rgba(148, 163, 184, 0.18) !important;
+            color: #CBD5E1 !important;
+        }
+        div[data-testid="stHorizontalBlock"] .stButton > button[kind="secondary"]:hover {
+            border-color: rgba(249, 115, 22, 0.55) !important;
+            color: #FFFFFF !important;
+        }
+        div[data-testid="stHorizontalBlock"] .stButton > button[kind="primary"] {
+            background: linear-gradient(135deg, #F97316, #EA580C) !important;
+            border: 1px solid #FB923C !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 16px rgba(249, 115, 22, 0.32) !important;
+        }
+
+        /* Cartes métriques Streamlit (si utilisées) */
+        div[data-testid="stMetric"] {
+            background: rgba(20, 29, 45, 0.84);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 12px;
+            padding: 0.9rem 1.1rem;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+        }
+        div[data-testid="stMetric"] label {
+            color: #94A3B8 !important;
+        }
+        div[data-testid="stMetric"] div[data-testid="stMetricValue"] {
+            color: #F8FAFC !important;
+        }
+
+        /* Cartes KPI HTML */
+        .pmp-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+            margin: 12px 0 18px 0;
+        }
+        .pmp-kpi-card {
+            background: rgba(20, 29, 45, 0.84);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+        }
+        .pmp-kpi-label {
+            font-size: 12px;
+            color: #94A3B8;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pmp-kpi-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin: 6px 0 6px 0;
+            font-variant-numeric: tabular-nums;
+        }
+        .pmp-kpi-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            color: #34D399;
+        }
+        .pmp-kpi-badge-amber {
+            background: rgba(249, 115, 22, 0.14);
+            border-color: rgba(249, 115, 22, 0.32);
+            color: #FB923C;
+        }
+
+        /* Hero Accueil et En-têtes de pages */
+        .pmp-hero {
+            background: linear-gradient(145deg, rgba(22, 32, 49, 0.88), rgba(14, 21, 34, 0.92));
+            border: 1px solid rgba(148, 163, 184, 0.20);
+            border-radius: 16px;
+            padding: 34px 28px 26px 28px;
+            text-align: center;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+            margin-bottom: 18px;
+        }
+        .pmp-hero h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
             color: #FFFFFF;
-        }}
-
-        /* Bouton principal vert (ex. Lancer la simulation) */
-        .st-key-btn_lancer_sim button,
-        .st-key-btn_appliquer_params button {{
-            background-color: {COULEUR_ACCENT};
-            color: {COULEUR_FOND};
-            border: none;
-            border-radius: 8px;
-            font-weight: 700;
-            padding: 0.65rem 1.4rem;
-        }}
-        .st-key-btn_lancer_sim button:hover,
-        .st-key-btn_appliquer_params button:hover {{
-            background-color: {COULEUR_ACCENT_HOVER};
-            color: {COULEUR_FOND};
-        }}
-        .st-key-btn_lancer_sim button p,
-        .st-key-btn_appliquer_params button p {{
-            color: {COULEUR_FOND};
-            font-weight: 700;
-        }}
-
-        /* Cartes de navigation du Tableau de bord */
-        .tdb-carte {{
-            background-color: {COULEUR_PANNEAU};
-            border: 1px solid rgba(168, 209, 61, 0.25);
-            border-radius: 10px 10px 0 0;
-            padding: 0.95rem 1.05rem 0.7rem 1.05rem;
-        }}
-        .tdb-carte-titre {{
-            color: {COULEUR_ACCENT};
-            font-size: 1.02rem;
-            font-weight: 700;
-            margin-bottom: 0.3rem;
-        }}
-        .tdb-carte-desc {{
-            color: {COULEUR_TEXTE_SECONDAIRE};
-            font-size: 0.85rem;
-            min-height: 2.4rem;
+            margin-bottom: 8px;
+        }
+        .pmp-hero-sub {
+            font-size: 15.5px;
+            color: #CBD5E1;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .pmp-hero-desc {
+            font-size: 13px;
+            color: #94A3B8;
+            max-width: 680px;
+            margin: 0 auto 8px auto;
+            line-height: 1.5;
+        }
+        .pmp-page-banner {
+            background: linear-gradient(145deg, rgba(22, 32, 49, 0.88), rgba(14, 21, 34, 0.92));
+            border: 1px solid rgba(148, 163, 184, 0.20);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.30);
+        }
+        .pmp-page-banner h2 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #F8FAFC;
+            margin: 0 0 4px 0;
+        }
+        .pmp-page-banner p {
+            font-size: 13px;
+            color: #94A3B8;
             margin: 0;
-        }}
+        }
+
+        /* Cartes génériques & modules */
+        .pmp-card {
+            background: rgba(19, 28, 43, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 13px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 6px 22px rgba(0, 0, 0, 0.24);
+        }
+        .pmp-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin-bottom: 8px;
+        }
+        .pmp-module-card {
+            background: rgba(19, 28, 43, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            border-radius: 12px;
+            padding: 16px 18px;
+            min-height: 112px;
+            margin-bottom: 8px;
+        }
+        .pmp-module-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #F8FAFC;
+            margin-bottom: 6px;
+        }
+        .pmp-module-desc {
+            font-size: 12.5px;
+            color: #94A3B8;
+            line-height: 1.45;
+        }
+        .pmp-info-box {
+            background: rgba(30, 58, 95, 0.28);
+            border: 1px solid rgba(56, 189, 248, 0.30);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: #BAE6FD;
+            font-size: 12.5px;
+            line-height: 1.5;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        /* Tableau de validation personnalisé */
+        .pmp-table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: rgba(17, 25, 39, 0.88);
+            margin-bottom: 14px;
+        }
+        table.pmp-val-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+        table.pmp-val-table th {
+            text-align: left;
+            padding: 10px 12px;
+            color: #94A3B8;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+            background: rgba(15, 23, 38, 0.9);
+        }
+        table.pmp-val-table td {
+            padding: 9px 12px;
+            color: #E2E8F0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.10);
+        }
+        table.pmp-val-table tr:hover td {
+            background: rgba(30, 41, 59, 0.55);
+        }
+        .pill-ok {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.40);
+            color: #34D399;
+        }
+        .pill-warn {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.40);
+            color: #FBBF24;
+        }
+        .pmp-footer {
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748B;
+            margin-top: 22px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
         </style>
         """,
         unsafe_allow_html=True,

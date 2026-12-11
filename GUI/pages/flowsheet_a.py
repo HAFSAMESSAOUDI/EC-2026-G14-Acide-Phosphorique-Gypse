@@ -12,6 +12,7 @@ sim = obtenir_simulation()
 res_a = sim["res_a"]
 res_b = sim["res_b"]
 df_flux = sim["df_flux"]
+df_energie = sim["df_energie"]
 activer_hx1 = sim["activer_hx1"]
 
 st.title("Flowsheet A — Attaque, cristallisation et filtration")
@@ -41,9 +42,18 @@ c4.metric(
 
 st.subheader("Bilan énergétique et global Section A")
 st.write(
-    f"- Réacteur R-1 : **Q_rxn = {res_a.infos_reacteur['q_rxn_mw']:.2f} MW** "
+    f"- Réacteur **R-1** : **Q_rxn = {res_a.infos_reacteur['q_rxn_mw']:.2f} MW** | "
+    f"**Q_net (E1) = {res_a.bilans_energie_blocs['R-1']['q_total_mw']:.2f} MW** "
     f"(ΔHr1 = {res_a.infos_reacteur['dhr1_kj_mol']:.1f} kJ/mol, "
     f"ΔHr2 = {res_a.infos_reacteur['dhr2_kj_mol']:.1f} kJ/mol)"
+)
+st.write(
+    f"- Flash Cooler **FC-1 (E2)** : sensible **{res_a.bilans_energie_blocs['FC-1']['q_sensible_kw']:.1f} kW** | "
+    f"latente flash S6 **+{res_a.bilans_energie_blocs['FC-1']['q_latente_vap_kw']:.1f} kW**"
+)
+st.write(
+    f"- Séparateur **SEP-1 (E4)** : **{res_a.bilans_energie_blocs['SEP-1']['q_sensible_kw']:.1f} kW** | "
+    f"**SEP-2 (E5)** : **{res_a.bilans_energie_blocs['SEP-2']['q_sensible_kw']:.1f} kW**"
 )
 st.write(
     f"- Bilan global Section A : entrées **{res_a.indicateurs['entrees_totales_th']:.2f} t/h** "
@@ -60,7 +70,11 @@ st.subheader("Tableau des flux Section A (S1 à S13)")
 df_flux_a = df_flux[df_flux["Section"] == "A"]
 st.dataframe(df_flux_a, width="stretch", hide_index=True)
 
-st.subheader("Schéma du procédé (Sections A et B)")
+st.subheader("Capacités énergétiques par bloc — Section A (E1–E5)")
+df_energie_a = df_energie[df_energie["Section"] == "A"]
+st.dataframe(df_energie_a, width="stretch", hide_index=True)
+
+st.subheader("Schéma du procédé (Style DWSIM — Sections A et B)")
 fig_schema = tracer_schema_flowsheet(res_a, res_b, activer_hx1)
 st.pyplot(fig_schema, width="stretch")
 plt.close(fig_schema)

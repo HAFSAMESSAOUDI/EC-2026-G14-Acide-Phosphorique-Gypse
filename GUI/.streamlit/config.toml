@@ -1,6 +1,15 @@
 [theme]
 base = "dark"
-primaryColor = "#A8D13D"
-backgroundColor = "#0B2540"
-secondaryBackgroundColor = "#0E2F4F"
+primaryColor = "#F97316"
+backgroundColor = "#0B111E"
+secondaryBackgroundColor = "#131C2B"
 textColor = "#F1F5F9"
+font = "sans serif"
+
+[server]
+port = 8501
+address = "localhost"
+headless = true
+
+[browser]
+gatherUsageStats = false
