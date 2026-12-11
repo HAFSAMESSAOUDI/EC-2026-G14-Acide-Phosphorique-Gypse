@@ -65,6 +65,7 @@ Auteurs, répartition du travail et traçabilité Git
 --------------------------------------------------
 
 - **Étudiants (Groupe 14 — EC 2026)** :
+
   - **Mouhieddine Fatima** ; **Assiya Elkhayati** ; **Safia Boudraa** —
     modélisation du procédé (DWSIM & Python), développement de l'interface
     Streamlit **PMP SimPro**, validation croisée et rédaction de la

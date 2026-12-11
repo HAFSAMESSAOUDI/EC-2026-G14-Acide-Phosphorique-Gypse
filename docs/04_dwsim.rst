@@ -122,6 +122,7 @@ Solveur, convergence et étapes de reproduction
   ``0,1``, débit massique ``0,01``, fraction vapeur ``0,01``, enthalpie ``1``,
   entropie ``0,01`` et composition ``0,001``.
 - **Reproduction pas à pas** :
+
   1. Ouvrir **DWSIM 9.0.5.0** (Classic UI) et charger
      ``DWSIM/PROJET_DACIDE_PHOSPHORIQUe5_backup.dwxmz``.
   2. Vérifier les alimentations nominales ``S1`` (``333,0 t/h``), ``S2``

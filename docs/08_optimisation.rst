@@ -8,11 +8,14 @@ L'étude d'optimisation porte sur les paramètres opératoires accessibles dans
 l'interface **PMP SimPro** et dans ``Python/data.py`` :
 
 - **Variables de décision étudiées** :
+
   1. Taux de conversion du phosphate tricalcique ``R1`` dans ``R-1`` (:math:`X_1 \in [75, 100]\,\%`).
   2. Débit d'acide sulfurique concentré ``H2SO4`` dans ``S2`` (:math:`\dot{m}_{\text{H}_2\text{SO}_4, S2} \in [80, 240]\text{ t/h}`).
   3. Débit d'eau de lavage du gâteau ``S7`` (:math:`\dot{m}_{S7} \in [100, 320]\text{ t/h}`).
   4. Activation de la récupération thermique sur condensats via le préchauffeur ``HX-1`` (``False`` vs ``True``).
+
 - **Contraintes industrielles** :
+
   - Maintenir le titre en :math:`\text{P}_2\text{O}_5` de ``S11`` autour de **28 %**
     et celui de ``S19`` autour de **52,5 %** (spécification commerciale).
   - Éviter un déficit en :math:`\text{H}_2\text{SO}_4` (chute de la formation
@@ -20,6 +23,7 @@ l'interface **PMP SimPro** et dans ``Python/data.py`` :
     et baisse de pureté).
   - Conserver un taux de solides maîtrisé dans la bouillie ``S5`` (~33 %) pour
     préserver la filtrabilité du phosphogypse.
+
 - **Critères d'évaluation** : teneur en :math:`\text{P}_2\text{O}_5` (``S11`` et
   ``S19``), production de gypse (``S4``), pertes en :math:`\text{P}_2\text{O}_5`
   au gâteau (``S9``), rendement chimique et consommation de vapeur 3 bar dans

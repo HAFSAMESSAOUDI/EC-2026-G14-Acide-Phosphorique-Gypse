@@ -6,8 +6,7 @@
   *(archive compressée `.dwxmz` intégrant le flowsheet XML et la base SQLite des composés utilisateurs `User`)*.
 - **Version DWSIM utilisée** : **DWSIM 9.0.5.0** (interface Classic UI, Microsoft Windows 10).
 - **Système d'unités** : `SI_ENG` (`DWSIM.SharedClasses.SystemsOfUnits.SI_ENG` — températures en °C/K, pressions en bar, débits massiques en t/h et kg/s, puissances thermiques en kW).
-
----
+[text]
 
 ## 2. Composés chimiques et base de données
 
